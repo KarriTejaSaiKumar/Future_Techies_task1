@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Productivity Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #0a0a0a;
+    color: white;
+    overflow-x: hidden;
+}
+
+/* Animated background */
+body::before {
+    content: "";
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 30%, #1f1f1f 0%, transparent 40%),
+                radial-gradient(circle at 70% 70%, #181818 0%, transparent 40%);
+    animation: moveBg 15s infinite linear;
+    z-index: -1;
+}
+
+@keyframes moveBg {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(-60px,-60px); }
+    100% { transform: translate(0,0); }
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+#clock {
+    font-size: 16px;
+    color: #aaa;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #141414;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.05);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+input, select, button, textarea {
+    width: 100%;
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    background: #222;
+    color: white;
+}
+
+button {
+    background: #00adb5;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #03c9d7;
+}
+
+ul {
+    list-style: none;
+}
+
+li {
+    background: #1e1e1e;
+    padding: 8px;
+    margin: 6px 0;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.progress-bar {
+    height: 10px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #00adb5;
+    transition: width 0.5s ease;
+}
+
+.quote {
+    font-style: italic;
+    color: #ccc;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🎓 Student Productivity Dashboard
+<div id="clock"></div>
+</header>
+
+<div class="dashboard">
+
+<!-- TASK MANAGER -->
+<div class="card">
+<h3>📋 Daily Tasks</h3>
+<input type="text" id="taskInput" placeholder="Enter task">
+<select id="priorityInput">
+<option value="Low">Low</option>
+<option value="Medium">Medium</option>
+<option value="High">High</option>
+</select>
+<button onclick="addTask()">Add Task</button>
+<ul id="taskList"></ul>
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+</div>
+
+<!-- POMODORO -->
+<div class="card">
+<h3>⏳ Study Timer</h3>
+<div id="timer">25:00</div>
+<button onclick="startTimer()">Start</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+
+<!-- HABIT TRACKER -->
+<div class="card">
+<h3>✅ Habit Tracker</h3>
+<label><input type="checkbox"> Exercise</label><br>
+<label><input type="checkbox"> Read 30 mins</label><br>
+<label><input type="checkbox"> Practice Coding</label><br>
+<label><input type="checkbox"> Revision</label>
+</div>
+
+<!-- NOTES -->
+<div class="card">
+<h3>📝 Quick Notes</h3>
+<textarea id="notes" rows="6" placeholder="Write notes..."></textarea>
+<button onclick="saveNotes()">Save Notes</button>
+</div>
+
+<!-- MOTIVATION -->
+<div class="card">
+<h3>🔥 Motivation</h3>
+<button onclick="newQuote()">Generate Quote</button>
+<div class="quote" id="quoteText"></div>
+</div>
+
+</div>
+
+<script>
+/* CLOCK */
+function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").innerText = now.toLocaleTimeString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* TASK MANAGER */
+function getTasks() {
+    return JSON.parse(localStorage.getItem("tasks")) || [];
+}
+
+function saveTasks(tasks) {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    const text = document.getElementById("taskInput").value;
+    if (!text) return;
+    const priority = document.getElementById("priorityInput").value;
+    const tasks = getTasks();
+    tasks.push({ text, priority, completed:false });
+    saveTasks(tasks);
+    document.getElementById("taskInput").value="";
+    displayTasks();
+}
+
+function displayTasks() {
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML="";
+    const tasks = getTasks();
+
+    tasks.forEach((task,index)=>{
+        const li=document.createElement("li");
+        li.className=task.completed?"completed":"";
+        li.innerHTML=`
+            <span onclick="toggleTask(${index})">${task.text} (${task.priority})</span>
+            <button onclick="deleteTask(${index})">X</button>
+        `;
+        taskList.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function toggleTask(index){
+    const tasks=getTasks();
+    tasks[index].completed=!tasks[index].completed;
+    saveTasks(tasks);
+    displayTasks();
+}
+
+function deleteTask(index){
+    const tasks=getTasks();
+    tasks.splice(index,1);
+    saveTasks(tasks);
+    displayTasks();
+}
+
+function updateProgress(){
+    const tasks=getTasks();
+    const done=tasks.filter(t=>t.completed).length;
+    const percent=tasks.length? (done/tasks.length)*100:0;
+    document.getElementById("progress").style.width=percent+"%";
+}
+
+displayTasks();
+
+/* POMODORO */
+let time=1500;
+let timerInterval;
+
+function startTimer(){
+    clearInterval(timerInterval);
+    timerInterval=setInterval(()=>{
+        if(time<=0){clearInterval(timerInterval);alert("Session Complete!");}
+        else{
+            time--;
+            const minutes=Math.floor(time/60);
+            const seconds=time%60;
+            document.getElementById("timer").innerText=
+                `${minutes}:${seconds<10?"0":""}${seconds}`;
+        }
+    },1000);
+}
+
+function resetTimer(){
+    clearInterval(timerInterval);
+    time=1500;
+    document.getElementById("timer").innerText="25:00";
+}
+
+/* NOTES */
+function saveNotes(){
+    const notes=document.getElementById("notes").value;
+    localStorage.setItem("notes",notes);
+}
+
+document.getElementById("notes").value=
+    localStorage.getItem("notes")||"";
+
+/* QUOTES */
+const quotes=[
+"Success is built daily.",
+"Small progress is still progress.",
+"Stay consistent, not perfect.",
+"Focus on your goals.",
+"Discipline beats motivation."
+];
+
+function newQuote(){
+    const random=quotes[Math.floor(Math.random()*quotes.length)];
+    document.getElementById("quoteText").innerText=random;
+}
+</script>
+
+</body>
+</html>
