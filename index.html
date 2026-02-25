@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Productivity Dashboard</title>
+<title>Teacher Time Table Dashboard</title>
 
 <style>
 * {
@@ -14,26 +14,25 @@
 }
 
 body {
-    background: #0a0a0a;
+    background: #0b0b0b;
     color: white;
-    overflow-x: hidden;
 }
 
-/* Animated background */
+/* Animated Background */
 body::before {
     content: "";
     position: fixed;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle at 30% 30%, #1f1f1f 0%, transparent 40%),
-                radial-gradient(circle at 70% 70%, #181818 0%, transparent 40%);
-    animation: moveBg 15s infinite linear;
+    background: radial-gradient(circle at 25% 25%, #1a1a1a 0%, transparent 40%),
+                radial-gradient(circle at 75% 75%, #141414 0%, transparent 40%);
+    animation: moveBg 18s infinite linear;
     z-index: -1;
 }
 
 @keyframes moveBg {
     0% { transform: translate(0,0); }
-    50% { transform: translate(-60px,-60px); }
+    50% { transform: translate(-80px,-80px); }
     100% { transform: translate(0,0); }
 }
 
@@ -45,7 +44,7 @@ header {
 }
 
 #clock {
-    font-size: 16px;
+    font-size: 14px;
     color: #aaa;
 }
 
@@ -57,7 +56,7 @@ header {
 }
 
 .card {
-    background: #141414;
+    background: #151515;
     padding: 20px;
     border-radius: 15px;
     box-shadow: 0 0 20px rgba(255,255,255,0.05);
@@ -69,7 +68,7 @@ header {
     to { opacity: 1; transform: translateY(0); }
 }
 
-input, select, button, textarea {
+input, button, select, textarea {
     width: 100%;
     margin: 8px 0;
     padding: 8px;
@@ -80,13 +79,13 @@ input, select, button, textarea {
 }
 
 button {
-    background: #00adb5;
+    background: #0077b6;
     cursor: pointer;
     transition: 0.3s;
 }
 
 button:hover {
-    background: #03c9d7;
+    background: #00b4d8;
 }
 
 ul {
@@ -102,206 +101,222 @@ li {
     justify-content: space-between;
 }
 
-.completed {
-    text-decoration: line-through;
-    opacity: 0.6;
-}
-
-.progress-bar {
-    height: 10px;
-    background: #333;
-    border-radius: 10px;
-    overflow: hidden;
+table {
+    width: 100%;
+    border-collapse: collapse;
     margin-top: 10px;
 }
 
-.progress {
-    height: 100%;
-    width: 0%;
-    background: #00adb5;
-    transition: width 0.5s ease;
+th, td {
+    border: 1px solid #333;
+    padding: 6px;
+    text-align: center;
 }
 
-.quote {
-    font-style: italic;
-    color: #ccc;
-    margin-top: 10px;
+th {
+    background: #222;
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-🎓 Student Productivity Dashboard
+👩‍🏫 Teacher Academic Dashboard
 <div id="clock"></div>
 </header>
 
 <div class="dashboard">
 
-<!-- TASK MANAGER -->
+<!-- WEEKLY TIME TABLE -->
 <div class="card">
-<h3>📋 Daily Tasks</h3>
-<input type="text" id="taskInput" placeholder="Enter task">
-<select id="priorityInput">
-<option value="Low">Low</option>
-<option value="Medium">Medium</option>
-<option value="High">High</option>
+<h3>📅 Weekly Time Table</h3>
+
+<input type="text" id="subjectInput" placeholder="Subject">
+<input type="text" id="classInput" placeholder="Class (e.g. 10A)">
+<select id="dayInput">
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
 </select>
-<button onclick="addTask()">Add Task</button>
-<ul id="taskList"></ul>
-<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<button onclick="addSchedule()">Add Schedule</button>
+
+<ul id="scheduleList"></ul>
 </div>
 
-<!-- POMODORO -->
+<!-- ATTENDANCE -->
 <div class="card">
-<h3>⏳ Study Timer</h3>
-<div id="timer">25:00</div>
-<button onclick="startTimer()">Start</button>
-<button onclick="resetTimer()">Reset</button>
+<h3>📊 Attendance Tracker</h3>
+<input type="number" id="totalStudents" placeholder="Total Students">
+<input type="number" id="presentStudents" placeholder="Students Present">
+<button onclick="calculateAttendance()">Calculate</button>
+<div id="attendanceResult"></div>
 </div>
 
-<!-- HABIT TRACKER -->
+<!-- ASSIGNMENT PLANNER -->
 <div class="card">
-<h3>✅ Habit Tracker</h3>
-<label><input type="checkbox"> Exercise</label><br>
-<label><input type="checkbox"> Read 30 mins</label><br>
-<label><input type="checkbox"> Practice Coding</label><br>
-<label><input type="checkbox"> Revision</label>
+<h3>📝 Assignment Planner</h3>
+<input type="text" id="assignmentInput" placeholder="New Assignment">
+<button onclick="addAssignment()">Add Assignment</button>
+<ul id="assignmentList"></ul>
+</div>
+
+<!-- MEETING REMINDER -->
+<div class="card">
+<h3>📌 Meeting Reminder</h3>
+<input type="text" id="meetingInput" placeholder="Meeting Details">
+<button onclick="addMeeting()">Add Reminder</button>
+<ul id="meetingList"></ul>
 </div>
 
 <!-- NOTES -->
 <div class="card">
-<h3>📝 Quick Notes</h3>
+<h3>📚 Teacher Notes</h3>
 <textarea id="notes" rows="6" placeholder="Write notes..."></textarea>
 <button onclick="saveNotes()">Save Notes</button>
-</div>
-
-<!-- MOTIVATION -->
-<div class="card">
-<h3>🔥 Motivation</h3>
-<button onclick="newQuote()">Generate Quote</button>
-<div class="quote" id="quoteText"></div>
 </div>
 
 </div>
 
 <script>
+
 /* CLOCK */
 function updateClock() {
-    const now = new Date();
-    document.getElementById("clock").innerText = now.toLocaleTimeString();
+    document.getElementById("clock").innerText =
+        new Date().toLocaleString();
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-/* TASK MANAGER */
-function getTasks() {
-    return JSON.parse(localStorage.getItem("tasks")) || [];
+/* SCHEDULE */
+function getSchedules(){
+    return JSON.parse(localStorage.getItem("schedules"))||[];
 }
 
-function saveTasks(tasks) {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+function saveSchedules(data){
+    localStorage.setItem("schedules",JSON.stringify(data));
 }
 
-function addTask() {
-    const text = document.getElementById("taskInput").value;
-    if (!text) return;
-    const priority = document.getElementById("priorityInput").value;
-    const tasks = getTasks();
-    tasks.push({ text, priority, completed:false });
-    saveTasks(tasks);
-    document.getElementById("taskInput").value="";
-    displayTasks();
+function addSchedule(){
+    const subject=document.getElementById("subjectInput").value;
+    const className=document.getElementById("classInput").value;
+    const day=document.getElementById("dayInput").value;
+    if(!subject||!className) return;
+
+    const data=getSchedules();
+    data.push({subject,className,day});
+    saveSchedules(data);
+    displaySchedules();
 }
 
-function displayTasks() {
-    const taskList = document.getElementById("taskList");
-    taskList.innerHTML="";
-    const tasks = getTasks();
-
-    tasks.forEach((task,index)=>{
+function displaySchedules(){
+    const list=document.getElementById("scheduleList");
+    list.innerHTML="";
+    getSchedules().forEach((item,index)=>{
         const li=document.createElement("li");
-        li.className=task.completed?"completed":"";
-        li.innerHTML=`
-            <span onclick="toggleTask(${index})">${task.text} (${task.priority})</span>
-            <button onclick="deleteTask(${index})">X</button>
-        `;
-        taskList.appendChild(li);
+        li.innerHTML=`${item.day} - ${item.subject} (${item.className})
+        <button onclick="deleteSchedule(${index})">X</button>`;
+        list.appendChild(li);
     });
-
-    updateProgress();
 }
 
-function toggleTask(index){
-    const tasks=getTasks();
-    tasks[index].completed=!tasks[index].completed;
-    saveTasks(tasks);
-    displayTasks();
+function deleteSchedule(index){
+    const data=getSchedules();
+    data.splice(index,1);
+    saveSchedules(data);
+    displaySchedules();
 }
 
-function deleteTask(index){
-    const tasks=getTasks();
-    tasks.splice(index,1);
-    saveTasks(tasks);
-    displayTasks();
+displaySchedules();
+
+/* ATTENDANCE */
+function calculateAttendance(){
+    const total=document.getElementById("totalStudents").value;
+    const present=document.getElementById("presentStudents").value;
+    if(total>0){
+        const percent=(present/total)*100;
+        document.getElementById("attendanceResult").innerText=
+            `Attendance: ${percent.toFixed(1)}%`;
+    }
 }
 
-function updateProgress(){
-    const tasks=getTasks();
-    const done=tasks.filter(t=>t.completed).length;
-    const percent=tasks.length? (done/tasks.length)*100:0;
-    document.getElementById("progress").style.width=percent+"%";
+/* ASSIGNMENTS */
+function getAssignments(){
+    return JSON.parse(localStorage.getItem("assignments"))||[];
 }
-
-displayTasks();
-
-/* POMODORO */
-let time=1500;
-let timerInterval;
-
-function startTimer(){
-    clearInterval(timerInterval);
-    timerInterval=setInterval(()=>{
-        if(time<=0){clearInterval(timerInterval);alert("Session Complete!");}
-        else{
-            time--;
-            const minutes=Math.floor(time/60);
-            const seconds=time%60;
-            document.getElementById("timer").innerText=
-                `${minutes}:${seconds<10?"0":""}${seconds}`;
-        }
-    },1000);
+function saveAssignments(data){
+    localStorage.setItem("assignments",JSON.stringify(data));
 }
-
-function resetTimer(){
-    clearInterval(timerInterval);
-    time=1500;
-    document.getElementById("timer").innerText="25:00";
+function addAssignment(){
+    const text=document.getElementById("assignmentInput").value;
+    if(!text) return;
+    const data=getAssignments();
+    data.push(text);
+    saveAssignments(data);
+    displayAssignments();
 }
+function displayAssignments(){
+    const list=document.getElementById("assignmentList");
+    list.innerHTML="";
+    getAssignments().forEach((item,index)=>{
+        const li=document.createElement("li");
+        li.innerHTML=`${item}
+        <button onclick="deleteAssignment(${index})">X</button>`;
+        list.appendChild(li);
+    });
+}
+function deleteAssignment(index){
+    const data=getAssignments();
+    data.splice(index,1);
+    saveAssignments(data);
+    displayAssignments();
+}
+displayAssignments();
+
+/* MEETINGS */
+function getMeetings(){
+    return JSON.parse(localStorage.getItem("meetings"))||[];
+}
+function saveMeetings(data){
+    localStorage.setItem("meetings",JSON.stringify(data));
+}
+function addMeeting(){
+    const text=document.getElementById("meetingInput").value;
+    if(!text) return;
+    const data=getMeetings();
+    data.push(text);
+    saveMeetings(data);
+    displayMeetings();
+}
+function displayMeetings(){
+    const list=document.getElementById("meetingList");
+    list.innerHTML="";
+    getMeetings().forEach((item,index)=>{
+        const li=document.createElement("li");
+        li.innerHTML=`${item}
+        <button onclick="deleteMeeting(${index})">X</button>`;
+        list.appendChild(li);
+    });
+}
+function deleteMeeting(index){
+    const data=getMeetings();
+    data.splice(index,1);
+    saveMeetings(data);
+    displayMeetings();
+}
+displayMeetings();
 
 /* NOTES */
 function saveNotes(){
-    const notes=document.getElementById("notes").value;
-    localStorage.setItem("notes",notes);
+    localStorage.setItem("teacherNotes",
+        document.getElementById("notes").value);
 }
-
 document.getElementById("notes").value=
-    localStorage.getItem("notes")||"";
+    localStorage.getItem("teacherNotes")||"";
 
-/* QUOTES */
-const quotes=[
-"Success is built daily.",
-"Small progress is still progress.",
-"Stay consistent, not perfect.",
-"Focus on your goals.",
-"Discipline beats motivation."
-];
-
-function newQuote(){
-    const random=quotes[Math.floor(Math.random()*quotes.length)];
-    document.getElementById("quoteText").innerText=random;
-}
 </script>
 
 </body>
